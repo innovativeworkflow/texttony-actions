@@ -13,7 +13,7 @@ The slug is the file name without `.yml`: lowercase `a-z`, `0-9` and single hyph
 | `title` | 1 to 40 characters, one line, not blank. The action's name in TextTony. |
 | `description` | 1 to 100 characters, one line. Shown under the title on the website only. |
 | `instruction` | 1 to 1,500 characters, not blank. What TextTony does with the selected text. |
-| `icon` | A name from [`schema/icons.json`](schema/icons.json), or `""` for no icon. |
+| `icon` | A name from [`schema/icons.json`](schema/icons.json), or `""` for no icon. The list matches the icons in the app and changes only with an app release, so an icon that is not in it fails CI. |
 | `color` | `monochrome`, `blue`, `purple`, `pink`, `red`, `orange`, `green`, `indigo` or `brown`. |
 | `readyToUse` | `true` or `false`. Optional, default `true`. The "Ready-to-use output" option: the result is only the finished text, with no comments around it. |
 | `keepLanguage` | `true` or `false`. Optional, default `true`. The "Keep the input's language" option: the result stays in the language of the selected text. |
@@ -21,6 +21,8 @@ The slug is the file name without `.yml`: lowercase `a-z`, `0-9` and single hyph
 | `author` | Your GitHub handle, without `@`. |
 
 Lengths count Unicode characters (code points), not bytes. Unknown fields are refused.
+
+`title` and `instruction` may not contain invisible or control characters (zero-width spaces, direction marks, private-use characters and the like; the instruction may use tabs and line breaks), and may not contain `{{`: an action from this repo cannot use TextTony's template variables.
 
 ```yaml
 title: Tighten draft

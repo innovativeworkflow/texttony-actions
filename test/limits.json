@@ -40,5 +40,89 @@
     "title": "Title",
     "instruction": " \t  ",
     "valid": false
+  },
+  {
+    "name": "title with zero-width space",
+    "title": "Ti\u200btle",
+    "instruction": "Do it.",
+    "valid": false
+  },
+  {
+    "name": "title with zero-width joiner emoji",
+    "title": "Coder 👩\u200d💻",
+    "instruction": "Do it.",
+    "valid": true
+  },
+  {
+    "name": "instruction with right-to-left override",
+    "title": "Title",
+    "instruction": "Do \u202eit.",
+    "valid": false
+  },
+  {
+    "name": "instruction with private use character",
+    "title": "Title",
+    "instruction": "Do \ue000it.",
+    "valid": false
+  },
+  {
+    "name": "instruction with bell control",
+    "title": "Title",
+    "instruction": "Do \u0007it.",
+    "valid": false
+  },
+  {
+    "name": "title with tab",
+    "title": "Ti\ttle",
+    "instruction": "Do it.",
+    "valid": false
+  },
+  {
+    "name": "instruction with tab and CRLF",
+    "title": "Title",
+    "instruction": "Line one\r\n\tLine two",
+    "valid": true
+  },
+  {
+    "name": "title with line separator",
+    "title": "Ti\u2028tle",
+    "instruction": "Do it.",
+    "valid": false
+  },
+  {
+    "name": "instruction with line separator",
+    "title": "Title",
+    "instruction": "Line one\u2028Line two",
+    "valid": true
+  },
+  {
+    "name": "instruction with variation selector supplement",
+    "title": "Title",
+    "instruction": "Do \udb40\udd00it.",
+    "valid": false
+  },
+  {
+    "name": "title with Hangul filler",
+    "title": "Ti\u3164tle",
+    "instruction": "Do it.",
+    "valid": false
+  },
+  {
+    "name": "title with double braces",
+    "title": "Hi {{name}}",
+    "instruction": "Do it.",
+    "valid": false
+  },
+  {
+    "name": "instruction with double braces",
+    "title": "Title",
+    "instruction": "Rewrite {{clipboard}} politely.",
+    "valid": false
+  },
+  {
+    "name": "instruction with single braces",
+    "title": "Title",
+    "instruction": "Keep {placeholders} as they are.",
+    "valid": true
   }
 ]

@@ -21,6 +21,11 @@ const REQUIRED = ['title', 'description', 'instruction', 'icon', 'color', 'categ
 const scalars = (s) => [...s].length;
 const blank = (s) => s.trim() === '';
 const oneLine = (s) => !/[\n\r]/.test(s);
+// Characters the apps' confirm sheet would not show: format (except U+200D, which joins emoji), private use,
+// variation selectors supplement and Hangul fillers. Unassigned code points pass, as in the apps.
+const HIDDEN = /(?!\u200D)[\p{Cf}\p{Co}\u{E0100}-\u{E01EF}\u115F\u1160\u3164\uFFA0]/u;
+const CONTROL_ONE_LINE = /(?![\n\r])[\p{Cc}\u2028\u2029]/u;
+const CONTROL = /(?![\t\n\r])\p{Cc}/u;
 
 /** The `texttony://add-action` link for an action's link fields, as the apps build it. */
 export function buildLink(action) {
@@ -36,7 +41,7 @@ export function buildLink(action) {
   return `texttony://add-action?v=1&d=${d}`;
 }
 
-function checkText(errors, doc, key, max, { singleLine }) {
+function checkText(errors, doc, key, max, { singleLine, inLink = false }) {
   const value = doc[key];
   if (typeof value !== 'string') {
     errors.push(`${key}: must be a string`);
@@ -45,6 +50,11 @@ function checkText(errors, doc, key, max, { singleLine }) {
   if (blank(value)) errors.push(`${key}: must not be blank`);
   else if (scalars(value) > max) errors.push(`${key}: ${scalars(value)} characters, the limit is ${max}`);
   if (singleLine && !oneLine(value)) errors.push(`${key}: must be one line`);
+  if (!inLink) return;
+  if (HIDDEN.test(value) || (singleLine ? CONTROL_ONE_LINE : CONTROL).test(value)) {
+    errors.push(`${key}: contains an invisible or control character`);
+  }
+  if (value.includes('{{')) errors.push(`${key}: must not contain "{{"`);
 }
 
 /** Error messages for one action file; empty means valid. */
@@ -64,9 +74,9 @@ export function validateAction(slug, doc, ctx) {
     if (!(key in doc)) errors.push(`${key}: missing`);
   }
   const present = (key) => key in doc;
-  if (present('title')) checkText(errors, doc, 'title', 40, { singleLine: true });
+  if (present('title')) checkText(errors, doc, 'title', 40, { singleLine: true, inLink: true });
   if (present('description')) checkText(errors, doc, 'description', 100, { singleLine: true });
-  if (present('instruction')) checkText(errors, doc, 'instruction', 1500, { singleLine: false });
+  if (present('instruction')) checkText(errors, doc, 'instruction', 1500, { singleLine: false, inLink: true });
   if (present('icon')) {
     if (typeof doc.icon !== 'string') errors.push('icon: must be a string');
     else if (!ctx.icons.includes(doc.icon)) errors.push(`icon: "${doc.icon}" is not in schema/icons.json`);

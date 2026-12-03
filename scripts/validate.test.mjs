@@ -90,8 +90,8 @@ test('description and author rules', () => {
 });
 
 test('a link over 8 KB is refused', () => {
-  // 1,500 control characters escape to 9,000 bytes of JSON, so the link passes 8,192 bytes.
-  const doc = { ...valid(), title: 'Title', instruction: '\u0001'.repeat(1500) };
+  // 40 + 1,500 four-byte emoji make about 6,250 bytes of JSON, so the base64url link passes 8,192 bytes.
+  const doc = { ...valid(), title: '😀'.repeat(40), instruction: '😀'.repeat(1500) };
   const errors = validateAction('fix-grammar', doc, ctx);
   assert.equal(errors.length, 1);
   assert.match(errors[0], /8,192/);
