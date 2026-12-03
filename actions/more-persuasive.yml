@@ -1,0 +1,14 @@
+title: More persuasive
+description: Sharpens the argument so the reader is more likely to say yes.
+instruction: >-
+  Rewrite this text to be more persuasive. State the ask or the claim
+  clearly near the start. Lead with the benefit to the reader, put the
+  strongest reason first, and make the next step concrete and easy. Use
+  only the reasons and evidence the text gives; do not invent numbers or
+  promises. Keep the tone respectful and roughly the same length.
+icon: megaphone
+color: purple
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin

@@ -1,0 +1,14 @@
+title: Paraphrase
+description: Says the same thing with different words and sentence structure.
+instruction: >-
+  Paraphrase this text. Use different words and different sentence
+  structures throughout, so it no longer reads like the original, but keep
+  the exact meaning, every fact and the level of formality. Keep it about
+  the same length. Leave names, numbers, quotes, code and links exactly as
+  written.
+icon: pencil
+color: blue
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin

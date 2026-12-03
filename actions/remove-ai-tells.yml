@@ -1,0 +1,16 @@
+title: Remove AI tells
+description: Replaces the words and patterns that make text look AI-written.
+instruction: >-
+  Edit this text to remove the patterns that make writing look AI-generated,
+  and change nothing else. Replace overused words such as "delve",
+  "tapestry", "testament", "landscape", "seamless", "robust", "leverage" and
+  "elevate" with plain ones. Rewrite "not just X, but Y" contrasts, lists
+  that always come in threes, rhetorical questions that set up an answer,
+  and closing lines that restate the point. Use dashes sparingly. Keep the
+  meaning, the facts and the voice.
+icon: highlighter
+color: monochrome
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin

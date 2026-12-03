@@ -1,0 +1,14 @@
+title: Positive reframe
+description: Turns blunt or negative statements into constructive ones.
+instruction: >-
+  Rewrite this text so it is constructive and solution-focused. Turn
+  complaints and negatives into what can be done, for example "we can't
+  ship Friday" into "we can ship Monday". Keep bad news honest and clear:
+  do not hide problems, soften facts into something untrue, or add false
+  cheer. Keep every fact and roughly the same length.
+icon: ""
+color: green
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin

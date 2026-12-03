@@ -1,0 +1,14 @@
+title: Make it clearer
+description: Removes ambiguity and untangles confusing sentences.
+instruction: >-
+  Rewrite this text so it can only be read one way. Untangle long or
+  confusing sentences, put the main point of each sentence first, and make
+  vague words specific where the text allows. Replace a pronoun with the
+  thing it refers to when it is unclear. Keep the meaning, the tone, every
+  fact and roughly the same length. Do not add information.
+icon: text.quote
+color: indigo
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin

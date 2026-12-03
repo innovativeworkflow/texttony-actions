@@ -1,0 +1,15 @@
+title: Fill gaps for a busy reader
+description: Rewrites your draft so it answers what a busy reader would ask.
+instruction: >-
+  Read this draft as a busy manager or a sceptical client would, and work
+  out the questions they would have: what is being asked, by when, why it
+  matters and what happens next. Rewrite the draft so it answers them, with
+  the main point first. Where the answer needs information the text does
+  not give, write a short placeholder in square brackets, such as
+  [deadline], instead of inventing it. Keep it as short as it can be.
+icon: checklist
+color: indigo
+readyToUse: true
+keepLanguage: true
+category: email
+author: agenkin

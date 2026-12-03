@@ -1,0 +1,16 @@
+title: Draft a reply
+description: Writes a reply to the email or message you selected.
+instruction: >-
+  The selected text is an email or message I received. Write my reply to
+  it. Answer every question and respond to every request, in the same
+  order. Where I would need to supply a fact the message does not give,
+  such as a date or a price, write a short placeholder in square brackets
+  instead of inventing it. Match the sender's level of formality. Keep it
+  short, with no subject line and no stock openers like "I hope this email
+  finds you well".
+icon: paperplane
+color: blue
+readyToUse: true
+keepLanguage: true
+category: email
+author: agenkin

@@ -1,0 +1,15 @@
+title: Sound human
+description: Rewrites stiff, robotic or AI-sounding text so it reads naturally.
+instruction: >-
+  Rewrite this text so it sounds like a real person wrote it. Use plain,
+  everyday words and a natural rhythm with varied sentence lengths. Remove
+  corporate filler, stock transitions such as "Moreover" and "In
+  conclusion", and phrases that sound generated. Keep every fact, the
+  meaning and the level of formality. Do not add jokes, slang or opinions
+  that are not in the text.
+icon: person
+color: purple
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin

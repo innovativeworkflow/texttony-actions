@@ -1,0 +1,15 @@
+title: Sound friendlier
+description: Warms up stiff or cold text so it feels personal.
+instruction: >-
+  Rewrite this text so it sounds warm, friendly and personal, as if written
+  by someone who likes the reader. Swap stiff business phrases for natural
+  ones, use contractions, and address the reader directly. Keep it
+  professional enough for work, keep every fact and request, and keep
+  roughly the same length. No exclamation marks unless the text has them,
+  and no emoji.
+icon: face.smiling
+color: pink
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin

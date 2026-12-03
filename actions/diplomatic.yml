@@ -1,0 +1,15 @@
+title: Say it diplomatically
+description: Softens blunt demands and removes accidental passive aggression.
+instruction: >-
+  Rewrite this text so it is diplomatic. Turn blunt commands into polite
+  requests, for example "Tell me" into "Let me know", and phrase
+  disagreement respectfully. Remove anything that could read as
+  passive-aggressive, such as "as I already said", "per my last email" or
+  "going forward, please". Keep the message just as clear: the request or
+  disagreement must still be unmistakable. Keep roughly the same length.
+icon: bubble.left
+color: blue
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin

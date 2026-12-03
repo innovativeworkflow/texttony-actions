@@ -1,0 +1,13 @@
+title: Make it simpler
+description: Strips out jargon and complex phrasing so anyone can follow.
+instruction: >-
+  Rewrite this text so it is easy for anyone to read. Use short sentences
+  and common words. Replace jargon and technical terms with everyday words,
+  or explain a term in a few words when it has to stay. Keep every fact,
+  number and condition, and do not leave out anything important.
+icon: lightbulb
+color: orange
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin

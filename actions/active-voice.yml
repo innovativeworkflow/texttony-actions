@@ -1,0 +1,14 @@
+title: Active voice, short sentences
+description: Splits run-on sentences, uses the active voice and cuts filler.
+instruction: >-
+  Rewrite this text in the active voice, naming who does what. Split
+  run-on sentences into shorter ones, and cut filler phrases such as "in
+  order to", "due to the fact that" and "it should be noted that". Keep the
+  meaning, every fact and the tone. Leave a passive sentence as it is only
+  when the doer is unknown or does not matter.
+icon: pencil.line
+color: green
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin

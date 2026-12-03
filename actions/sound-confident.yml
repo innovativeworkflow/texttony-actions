@@ -1,0 +1,14 @@
+title: Sound confident
+description: Removes hedging and needless apologies so your point lands.
+instruction: >-
+  Rewrite this text so it sounds confident and decisive. Remove hedges such
+  as "I think", "just", "maybe", "sort of", "I might be wrong, but" and
+  "does that make sense?", and remove needless apologies. State requests
+  and opinions directly. Stay polite, keep my voice, and keep any real
+  uncertainty the text needs. Do not add claims.
+icon: bolt
+color: red
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin
