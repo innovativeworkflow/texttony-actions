@@ -1,10 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
 export const MAX_LINK_BYTES = 8192;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const HANDLE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+// GitHub's rule: 1-39 letters, digits and single hyphens, not starting or ending with a hyphen.
+const HANDLE = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
 const KEYS = [
   'title',
   'description',
@@ -19,7 +21,8 @@ const KEYS = [
 const REQUIRED = ['title', 'description', 'instruction', 'icon', 'color', 'category', 'author'];
 
 const scalars = (s) => [...s].length;
-const blank = (s) => s.trim() === '';
+// Every scalar has the White_Space property, as in the apps. `trim()` would also strip U+FEFF.
+const blank = (s) => /^\p{White_Space}*$/u.test(s);
 const oneLine = (s) => !/[\n\r]/.test(s);
 // Characters the apps' confirm sheet would not show: format (except U+200D, which joins emoji), private use,
 // variation selectors supplement and Hangul fillers. Unassigned code points pass, as in the apps.
@@ -41,7 +44,7 @@ export function buildLink(action) {
   return `texttony://add-action?v=1&d=${d}`;
 }
 
-function checkText(errors, doc, key, max, { singleLine, inLink = false }) {
+function checkText(errors, doc, key, max, { singleLine }) {
   const value = doc[key];
   if (typeof value !== 'string') {
     errors.push(`${key}: must be a string`);
@@ -50,7 +53,6 @@ function checkText(errors, doc, key, max, { singleLine, inLink = false }) {
   if (blank(value)) errors.push(`${key}: must not be blank`);
   else if (scalars(value) > max) errors.push(`${key}: ${scalars(value)} characters, the limit is ${max}`);
   if (singleLine && !oneLine(value)) errors.push(`${key}: must be one line`);
-  if (!inLink) return;
   if (HIDDEN.test(value) || (singleLine ? CONTROL_ONE_LINE : CONTROL).test(value)) {
     errors.push(`${key}: contains an invisible or control character`);
   }
@@ -74,9 +76,9 @@ export function validateAction(slug, doc, ctx) {
     if (!(key in doc)) errors.push(`${key}: missing`);
   }
   const present = (key) => key in doc;
-  if (present('title')) checkText(errors, doc, 'title', 40, { singleLine: true, inLink: true });
+  if (present('title')) checkText(errors, doc, 'title', 40, { singleLine: true });
   if (present('description')) checkText(errors, doc, 'description', 100, { singleLine: true });
-  if (present('instruction')) checkText(errors, doc, 'instruction', 1500, { singleLine: false, inLink: true });
+  if (present('instruction')) checkText(errors, doc, 'instruction', 1500, { singleLine: false });
   if (present('icon')) {
     if (typeof doc.icon !== 'string') errors.push('icon: must be a string');
     else if (!ctx.icons.includes(doc.icon)) errors.push(`icon: "${doc.icon}" is not in schema/icons.json`);
@@ -105,40 +107,71 @@ export function validateAction(slug, doc, ctx) {
   return errors;
 }
 
-function readJson(relative) {
-  return JSON.parse(readFileSync(new URL(relative, import.meta.url), 'utf8'));
+/** Category slugs from categories.yml, and error messages for the file. */
+export function validateCategories(raw) {
+  if (!Array.isArray(raw)) return { slugs: [], errors: ['must be a list'] };
+  const errors = [];
+  const slugs = [];
+  raw.forEach((c, i) => {
+    const where = `entry ${i + 1}`;
+    if (typeof c !== 'object' || c === null || Array.isArray(c)) {
+      errors.push(`${where}: must be a mapping with slug and name`);
+      return;
+    }
+    for (const key of Object.keys(c)) {
+      if (key !== 'slug' && key !== 'name') errors.push(`${where}: ${key}: unknown field`);
+    }
+    if (typeof c.name !== 'string' || blank(c.name)) errors.push(`${where}: name must be a non-blank string`);
+    if (typeof c.slug !== 'string' || !SLUG.test(c.slug)) {
+      errors.push(`${where}: slug must be lowercase a-z, 0-9 and single hyphens`);
+      return;
+    }
+    if (slugs.includes(c.slug)) errors.push(`${where}: duplicate slug "${c.slug}"`);
+    else slugs.push(c.slug);
+  });
+  return { slugs, errors };
 }
 
-/** Validates every file in actions/; returns `actions/<slug>.yml: <message>` lines. */
-export function validateRepo() {
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+
+/** Validates categories.yml and every entry of actions/ under `root`; returns `<file>: <message>` lines. */
+export function validateRepo(root = ROOT) {
   const lines = [];
   let categories;
   try {
-    categories = parse(readFileSync(new URL('../categories.yml', import.meta.url), 'utf8')).map((c) => c.slug);
+    const result = validateCategories(parse(readFileSync(join(root, 'categories.yml'), 'utf8')));
+    for (const message of result.errors) lines.push(`categories.yml: ${message}`);
+    categories = result.slugs;
   } catch (e) {
     return [`categories.yml: ${e.message}`];
   }
-  const ctx = { icons: readJson('../schema/icons.json'), colors: readJson('../schema/colors.json'), categories };
-  const dir = new URL('../actions/', import.meta.url);
-  const files = readdirSync(dir).sort();
-  const slugs = new Set();
-  for (const file of files) {
-    const slug = file.replace(/\.yml$/, '');
+  const ctx = {
+    icons: readJson(join(root, 'schema/icons.json')),
+    colors: readJson(join(root, 'schema/colors.json')),
+    categories,
+  };
+  const dir = join(root, 'actions');
+  const used = new Set();
+  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    const file = entry.name;
     const label = `actions/${file}`;
-    if (!file.endsWith('.yml')) {
-      lines.push(`${label}: only .yml files belong in actions/`);
+    if (!entry.isFile() || !file.endsWith('.yml')) {
+      lines.push(`${label}: only .yml files belong in actions/, with no folders or links`);
       continue;
     }
-    if (slugs.has(slug)) lines.push(`${label}: duplicate slug`);
-    slugs.add(slug);
     let doc;
     try {
-      doc = parse(readFileSync(new URL(file, dir), 'utf8'));
+      doc = parse(readFileSync(join(dir, file), 'utf8'));
     } catch (e) {
       lines.push(`${label}: not valid YAML (${e.message.split('\n')[0]})`);
       continue;
     }
-    for (const message of validateAction(slug, doc, ctx)) lines.push(`${label}: ${message}`);
+    for (const message of validateAction(file.replace(/\.yml$/, ''), doc, ctx)) lines.push(`${label}: ${message}`);
+    if (typeof doc?.category === 'string') used.add(doc.category);
+  }
+  for (const slug of categories) {
+    if (!used.has(slug)) lines.push(`categories.yml: "${slug}" has no actions`);
   }
   return lines;
 }
@@ -149,5 +182,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(lines.join('\n'));
     process.exit(1);
   }
-  console.log(`${readdirSync(new URL('../actions/', import.meta.url)).length} actions valid`);
+  console.log(`${readdirSync(join(ROOT, 'actions')).length} actions valid`);
 }

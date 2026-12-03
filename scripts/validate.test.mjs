@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { buildLink, validateAction } from './validate.mjs';
+import { buildLink, validateAction, validateCategories, validateRepo } from './validate.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const ctx = {
@@ -113,4 +116,98 @@ test('buildLink escapes only quote, backslash and control characters', () => {
     '{"title":"T","icon":"","color":"blue","instruction":"a/b \\"q\\" \\\\ \\n \\u0001 é","readyToUse":false,"keepLanguage":true}',
   );
   assert.doesNotMatch(d, /[=+/]/);
+});
+
+test('author follows GitHub handle rules', () => {
+  for (const author of ['a', 'octocat', 'octo-cat', 'a1-b2-c3', 'A'.repeat(39)]) {
+    assert.deepEqual(validateAction('fix-grammar', { ...valid(), author }, ctx), [], author);
+  }
+  for (const author of ['', '-octocat', 'octocat-', 'octo--cat', 'octo_cat', '@octocat', 'A'.repeat(40), 'octo cat']) {
+    assert.notEqual(validateAction('fix-grammar', { ...valid(), author }, ctx).length, 0, author);
+  }
+});
+
+test('description refuses the title character rules', () => {
+  for (const description of ['Zero\u200bwidth', 'Right \u202eleft', 'Private \ue000', 'Bell \u0007', 'Tab\there', 'Line\u2028sep', 'Hi {{name}}', 'Filler\u3164']) {
+    assert.notEqual(validateAction('fix-grammar', { ...valid(), description }, ctx).length, 0, JSON.stringify(description));
+  }
+  for (const description of ['Coder 👩\u200d💻 friendly', 'Keeps {placeholders} as they are.']) {
+    assert.deepEqual(validateAction('fix-grammar', { ...valid(), description }, ctx), [], description);
+  }
+});
+
+test('blank means only White_Space characters', () => {
+  for (const description of ['\u3000', ' \u00a0\u2003', '']) {
+    assert.match(validateAction('fix-grammar', { ...valid(), description }, ctx).join(), /blank/, JSON.stringify(description));
+  }
+  // U+FEFF is not White_Space: it is refused as an invisible character, not as blank.
+  assert.doesNotMatch(validateAction('fix-grammar', { ...valid(), title: '\ufeff' }, ctx).join(), /blank/);
+  assert.match(validateAction('fix-grammar', { ...valid(), title: '\ufeff' }, ctx).join(), /invisible/);
+});
+
+test('schema/colors.json lists the nine ActionColor values in order', () => {
+  assert.deepEqual(read('../schema/colors.json'), [
+    'monochrome',
+    'blue',
+    'purple',
+    'pink',
+    'red',
+    'orange',
+    'green',
+    'indigo',
+    'brown',
+  ]);
+});
+
+test('categories.yml entries need a unique slug and a name', () => {
+  assert.deepEqual(validateCategories([{ slug: 'writing', name: 'Writing' }]), { slugs: ['writing'], errors: [] });
+  assert.match(validateCategories({ slug: 'writing' }).errors.join(), /list/);
+  assert.match(validateCategories([{ slug: 'a-b', name: 'A' }, { slug: 'a-b', name: 'B' }]).errors.join(), /duplicate/);
+  assert.match(validateCategories([{ slug: 'Writing', name: 'W' }]).errors.join(), /slug/);
+  assert.match(validateCategories([{ slug: 'writing' }]).errors.join(), /name/);
+  assert.match(validateCategories([{ slug: 'writing', name: 'W', icon: 'x' }]).errors.join(), /icon: unknown field/);
+  assert.match(validateCategories(['writing']).errors.join(), /mapping/);
+});
+
+const REPO = fileURLToPath(new URL('..', import.meta.url));
+const yamlOf = (doc) => Object.entries(doc).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join('\n');
+
+function repoWith(categories, files) {
+  const root = mkdtempSync(join(tmpdir(), 'actions-'));
+  cpSync(join(REPO, 'schema'), join(root, 'schema'), { recursive: true });
+  mkdirSync(join(root, 'actions'));
+  writeFileSync(join(root, 'categories.yml'), categories.map((c) => `- slug: ${c}\n  name: ${c}\n`).join(''));
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(root, 'actions', name), text);
+  return root;
+}
+
+test('the repo itself is valid', () => {
+  assert.deepEqual(validateRepo(), []);
+});
+
+test('validateRepo refuses unknown and unused categories', () => {
+  const root = repoWith(['writing', 'email'], { 'fix-grammar.yml': yamlOf(valid()) });
+  try {
+    assert.deepEqual(validateRepo(root), ['categories.yml: "email" has no actions']);
+    writeFileSync(join(root, 'actions', 'other.yml'), yamlOf({ ...valid(), category: 'poetry' }));
+    assert.match(validateRepo(root).join('\n'), /actions\/other\.yml: category: "poetry" is not one of writing, email/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('validateRepo refuses folders, links and non-.yml files under actions/', () => {
+  const root = repoWith(['writing'], { 'fix-grammar.yml': yamlOf(valid()), 'notes.txt': 'x', 'other.yaml': yamlOf(valid()) });
+  try {
+    mkdirSync(join(root, 'actions', 'nested.yml'));
+    writeFileSync(join(root, 'actions', 'nested.yml', 'inner.yml'), yamlOf(valid()));
+    symlinkSync(join(root, 'actions', 'fix-grammar.yml'), join(root, 'actions', 'link.yml'));
+    const lines = validateRepo(root);
+    for (const name of ['link.yml', 'nested.yml', 'notes.txt', 'other.yaml']) {
+      assert.ok(lines.includes(`actions/${name}: only .yml files belong in actions/, with no folders or links`), name);
+    }
+    assert.equal(lines.length, 4);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -124,5 +124,23 @@
     "title": "Title",
     "instruction": "Keep {placeholders} as they are.",
     "valid": true
+  },
+  {
+    "name": "title of only next line (U+0085)",
+    "title": "\u0085",
+    "instruction": "Do it.",
+    "valid": false
+  },
+  {
+    "name": "title of only ideographic space",
+    "title": "\u3000",
+    "instruction": "Do it.",
+    "valid": false
+  },
+  {
+    "name": "instruction of only ideographic space and line breaks",
+    "title": "Title",
+    "instruction": "\u3000\r\n\u2028",
+    "valid": false
   }
 ]
