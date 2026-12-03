@@ -1,0 +1,12 @@
+title: Tighten draft
+description: Cuts filler and repetition without changing what the text says.
+instruction: >-
+  Tighten this text. Cut filler words, repeated points and padding, and
+  turn long phrases into short ones. Keep the meaning, every fact and my
+  voice. Do not add anything new, and do not change names, numbers or quotes.
+icon: scissors
+color: orange
+readyToUse: true
+keepLanguage: true
+category: writing
+author: agenkin

@@ -1,0 +1,13 @@
+title: Study notes
+description: Condenses a passage into notes you can revise from.
+instruction: >-
+  Turn this text into study notes. Start with one sentence that gives the
+  main idea. Then list the key points as short bullets, with each term or
+  name in bold and followed by a plain definition. Keep the order of the
+  original and use only what the text says. Do not add outside facts.
+icon: graduationcap
+color: purple
+readyToUse: true
+keepLanguage: true
+category: study
+author: agenkin

@@ -1,0 +1,13 @@
+title: Natural English
+description: Translates into English that reads like a native wrote it.
+instruction: >-
+  Translate this text into English. Write what a native speaker would
+  actually say, not a word-for-word version. Keep the tone, the level of
+  formality and the paragraph breaks. Leave names, product names, numbers,
+  code and URLs as they are. Give only the translation, with no notes.
+icon: character.bubble
+color: indigo
+readyToUse: true
+keepLanguage: false
+category: translate
+author: agenkin

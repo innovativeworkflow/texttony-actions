@@ -1,0 +1,13 @@
+title: Post it shorter
+description: Cuts a draft to a short post that still sounds like you.
+instruction: >-
+  Rewrite this as a short social media post of at most 280 characters. Lead
+  with the most interesting point, use plain words, and keep my voice. No
+  hashtags, no emoji and no calls to action unless the text already has
+  them. Keep names, numbers and links exactly as written.
+icon: megaphone
+color: pink
+readyToUse: true
+keepLanguage: true
+category: social
+author: agenkin

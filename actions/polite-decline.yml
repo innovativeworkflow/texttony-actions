@@ -1,0 +1,14 @@
+title: Polite decline
+description: Turns a rough no into a short, kind email reply.
+instruction: >-
+  Rewrite this as a short email that politely declines. Say no clearly in
+  the first two sentences, give the reason only if the text gives one, and
+  thank the sender. Offer an alternative only if the text mentions one. Warm
+  and direct, no apologies beyond one, and no stock phrases like "unfortunately
+  at this time".
+icon: envelope
+color: blue
+readyToUse: true
+keepLanguage: true
+category: email
+author: agenkin

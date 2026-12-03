@@ -1,0 +1,17 @@
+{
+  "name": "texttony-actions",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Community actions for TextTony",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test scripts/validate.test.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

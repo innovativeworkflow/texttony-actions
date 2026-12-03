@@ -1,0 +1,19 @@
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'actions/**'
+      - 'categories.yml'
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebuild texttony.app
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$VERCEL_DEPLOY_HOOK"

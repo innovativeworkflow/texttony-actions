@@ -1,0 +1,11 @@
+{
+  "action": {
+    "title": "Fix grammar",
+    "icon": "pencil.line",
+    "color": "blue",
+    "instruction": "Fix spelling and grammar, keep my wording. Leave names (Zoë, Müller) and URLs/paths as they are. 日本語 stays.",
+    "readyToUse": true,
+    "keepLanguage": false
+  },
+  "link": "texttony://add-action?v=1&d=eyJ0aXRsZSI6IkZpeCBncmFtbWFyIiwiaWNvbiI6InBlbmNpbC5saW5lIiwiY29sb3IiOiJibHVlIiwiaW5zdHJ1Y3Rpb24iOiJGaXggc3BlbGxpbmcgYW5kIGdyYW1tYXIsIGtlZXAgbXkgd29yZGluZy4gTGVhdmUgbmFtZXMgKFpvw6ssIE3DvGxsZXIpIGFuZCBVUkxzL3BhdGhzIGFzIHRoZXkgYXJlLiDml6XmnKzoqp4gc3RheXMuIiwicmVhZHlUb1VzZSI6dHJ1ZSwia2VlcExhbmd1YWdlIjpmYWxzZX0"
+}

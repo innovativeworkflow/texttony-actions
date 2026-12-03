@@ -1,0 +1,15 @@
+title: Commit message
+description: Turns a change summary or diff into a clean commit message.
+instruction: >-
+  Write a git commit message from this text. Start with a subject line of at
+  most 50 characters in the imperative mood, such as "Fix crash on empty
+  input", with no final period. If the change needs explaining, leave a blank
+  line and add a short body that says why, not what. Do not invent details
+  the text does not state. Leave code, identifiers and file names exactly as
+  written.
+icon: doc.text
+color: green
+readyToUse: true
+keepLanguage: false
+category: code-docs
+author: agenkin
