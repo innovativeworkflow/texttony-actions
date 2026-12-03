@@ -22,14 +22,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci && npm test && npm run validate
-      # The site shows only actions/ and categories.yml. A first push, whose `before` is all zeros,
-      # makes git diff fail and counts as a change.
+      # The site shows only actions/ and categories.yml. When `before` is all zeros (a new branch) or
+      # not in the clone (a force push), or git diff fails for any reason, the push counts as a change.
       - id: changed
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           BEFORE: ${{ github.event.before }}
         run: |
-          if git diff --quiet "$BEFORE" "$GITHUB_SHA" -- actions categories.yml; then
+          if [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+            && git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
+            && git diff --quiet "$BEFORE" "$GITHUB_SHA" -- actions categories.yml; then
             echo "site=false" >> "$GITHUB_OUTPUT"
           else
             echo "site=true" >> "$GITHUB_OUTPUT"
